@@ -1,0 +1,6 @@
+{
+  "name": "Printify — شنط قماش غير منسوج",
+  "description": "تصنيع وطباعة شنط القماش غير المنسوج بيد داخلية (شنط الكلوة) وشنط اليد الخارجية المخصصة للمحلات والشركات بأعلى جودة طباعة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

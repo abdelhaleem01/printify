@@ -28,7 +28,7 @@ interface CustomOrderBuilderProps {
 }
 
 const UNIFIED_GSM = '65 جرام';
-const QUANTITY_PRESETS = ['50', '100', '250', '500', '600', '1000'];
+const QUANTITY_PRESETS = ['50', '100', '250', '500', '1000'];
 
 export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
   config,
@@ -147,11 +147,9 @@ export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
 
   const buildOrderMessage = (orderId?: string) => {
     const tierNote =
-      quote.quantityTier === 'bulk-over-500'
-        ? 'عرض الكميات فوق 500 (-10%)'
-        : quote.quantityTier === 'under-100'
-        ? 'كمية أقل من 100 (+15%)'
-        : 'سعر الجدول القياسي (100 - 500)';
+      quote.quantityTier === 'bulk-500-plus'
+        ? 'عرض الكميات من أول 500 (-10%)'
+        : 'سعر البيع العادي';
 
     const lines = [
       `مرحباً ${config.brandName}، أرغب في طلب تصنيع / تسعير:`,
@@ -263,25 +261,25 @@ export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
           </button>
         </div>
 
-        {/* شريط عرض الكميات الكبيرة فوق 500 شنطة */}
+        {/* شريط عرض الكميات الكبيرة من أول 500 شنطة */}
         <div className="mb-8 p-4 sm:p-5 bg-[#1C1B1A] text-[#FAF8F4] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3">
             <Tag className="w-5 h-5 text-[#B4926B] shrink-0 mt-0.5 sm:mt-0" />
             <div>
               <p className="font-display text-base font-bold text-[#FAF8F4]">
-                عرض الكميات التجارية: خصم فوري 10% للطلبات أعلى من 500 شنطة
+                عرض الكميات التجارية: خصم فوري 10% من أول 500 شنطة
               </p>
               <p className="text-xs sm:text-sm text-[#D4CCC0]">
-                أسعار الجدول تسري من 100 حتى 500 شنطة · أقل من 100 شنطة (+15%) · أكثر من 500 شنطة (-10%).
+                أقل من 500 شنطة بسعر البيع العادي · من أول 500 شنطة فأكثر خصم 10%.
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => setQuantity('600')}
+            onClick={() => setQuantity('500')}
             className="px-4 py-2 text-xs sm:text-sm font-semibold text-[#1C1B1A] bg-[#B4926B] hover:bg-[#C6A57E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            جرّب عرض 600 شنطة (-10%)
+            جرّب عرض 500 شنطة (-10%)
           </button>
         </div>
 
@@ -583,7 +581,7 @@ export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
                       }`}
                     >
                       {q}
-                      {Number(q) > 500 ? ' (-10%)' : ''}
+                      {Number(q) >= 500 ? ' (-10%)' : ''}
                     </button>
                   ))}
                 </div>
@@ -597,11 +595,9 @@ export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
                   className="w-full h-11 px-3.5 text-sm bg-white border border-[#D9D0C3] rounded-lg text-[#1C1B1A] tabular-nums focus:outline-none focus:border-[#8A6B46]"
                 />
                 <p className="text-xs text-[#5C564E] mt-1.5">
-                  {numericQty < 100
-                    ? 'كمية أقل من 100: يُضاف 15% على سعر الشنطة الأساسي.'
-                    : numericQty > 500
-                    ? 'تم تفعيل عرض الكميات فوق 500 شنطة: خصم 10%!'
-                    : 'سعر الجدول القياسي (100 – 500 شنطة).'}
+                  {numericQty >= 500
+                    ? 'تم تفعيل عرض الكميات من أول 500 شنطة: خصم 10%!'
+                    : 'سعر البيع العادي (أقل من 500 شنطة) — اطلب 500 شنطة فأكثر لخصم 10%.'}
                 </p>
               </div>
 
@@ -852,24 +848,15 @@ export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
                   {/* تفصيل السعر خطوة بخطوة */}
                   <dl className="pt-2.5 border-t border-[#D4C9B8] space-y-1.5 text-xs text-[#5C564E]">
                     <div className="flex justify-between gap-2">
-                      <dt>سعر الجدول الأساسي (100–500)</dt>
+                      <dt>سعر البيع العادي (أقل من 500)</dt>
                       <dd className="tabular-nums text-[#1C1B1A]">
                         {quote.baseUnitPrice.toFixed(2)} ج.م
                       </dd>
                     </div>
 
-                    {quote.quantityTier === 'under-100' && (
-                      <div className="flex justify-between gap-2 text-amber-800">
-                        <dt>زيادة كمية أقل من 100 شنطة (+15%)</dt>
-                        <dd className="tabular-nums font-medium">
-                          +{quote.tierAdjustmentPerBag.toFixed(2)} ج.م
-                        </dd>
-                      </div>
-                    )}
-
-                    {quote.quantityTier === 'bulk-over-500' && (
+                    {quote.quantityTier === 'bulk-500-plus' && (
                       <div className="flex justify-between gap-2 text-emerald-800 font-semibold">
-                        <dt>عرض الكميات فوق 500 شنطة (خصم 10%)</dt>
+                        <dt>عرض الكميات من أول 500 شنطة (خصم 10%)</dt>
                         <dd className="tabular-nums">
                           {quote.tierAdjustmentPerBag.toFixed(2)} ج.م (وفّرت{' '}
                           {quote.bulkSavingsTotal.toFixed(0)} ج.م)

@@ -28,7 +28,7 @@ export const PriceListModal: React.FC<PriceListModalProps> = ({ isOpen, onClose 
               أسعار الجنيه المصري · خامة موحدة 65 جرام
             </p>
             <h3 id="price-list-title" className="font-display text-xl font-bold text-[#1C1B1A]">
-              جدول الأسعار الرسمي (كمية 100 – 500 شنطة)
+              جدول الأسعار الرسمي (سعر البيع العادي لأقل من 500 شنطة)
             </h3>
           </div>
           <button
@@ -74,10 +74,9 @@ export const PriceListModal: React.FC<PriceListModalProps> = ({ isOpen, onClose 
           <div className="bg-[#EFEAE2] border border-[#D4C9B8] rounded-xl p-4 space-y-2 text-xs sm:text-sm text-[#1C1B1A]">
             <p className="font-bold text-[#8A6B46]">قواعد الكميات وإضافات الطباعة:</p>
             <ul className="space-y-1.5 text-[#5C564E]">
-              <li>• أقل من 100 شنطة (50 – 99): يُضاف 15% على سعر الشنطة الأساسي.</li>
-              <li>• من 100 إلى 500 شنطة: يُطبق سعر الجدول القياسي.</li>
+              <li>• أقل من 500 شنطة (50 – 499): يُطبق سعر البيع العادي بالجدول.</li>
               <li className="font-semibold text-[#1C1B1A]">
-                • عرض الكميات الكبيرة (أعلى من 500 شنطة): خصم فوري 10% على سعر الشنطة.
+                • عرض الكميات الكبيرة (من أول 500 شنطة فأكثر): خصم فوري 10% على سعر الشنطة.
               </li>
               <li>• طباعة وجهين: +0.50 ج.م (50 قرش) لكل شنطة.</li>
               <li>• زيادة لون طباعة إضافي (بحد أقصى 3 ألوان): +0.25 ج.م (25 قرش) لكل لون إضافي.</li>

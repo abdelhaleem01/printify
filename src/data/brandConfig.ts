@@ -95,7 +95,7 @@ export interface QuoteCalculationInput {
 export interface QuoteBreakdown {
   hasTablePrice: boolean;
   baseUnitPrice: number;
-  quantityTier: 'under-100' | 'standard-100-500' | 'bulk-over-500';
+  quantityTier: 'standard-under-500' | 'bulk-500-plus';
   tierAdjustmentPerBag: number;
   adjustedBagPrice: number;
   doubleSideAddon: number;
@@ -118,7 +118,7 @@ export function calculateBagQuote(input: QuoteCalculationInput): QuoteBreakdown 
     return {
       hasTablePrice: false,
       baseUnitPrice: 0,
-      quantityTier: 'standard-100-500',
+      quantityTier: 'standard-under-500',
       tierAdjustmentPerBag: 0,
       adjustedBagPrice: 0,
       doubleSideAddon: 0,
@@ -132,14 +132,11 @@ export function calculateBagQuote(input: QuoteCalculationInput): QuoteBreakdown 
 
   const qty = Math.max(50, Math.floor(input.quantity || 50));
 
-  let quantityTier: QuoteBreakdown['quantityTier'] = 'standard-100-500';
+  let quantityTier: QuoteBreakdown['quantityTier'] = 'standard-under-500';
   let tierAdjustmentPerBag = 0;
 
-  if (qty < 100) {
-    quantityTier = 'under-100';
-    tierAdjustmentPerBag = baseUnitPrice * 0.15;
-  } else if (qty > 500) {
-    quantityTier = 'bulk-over-500';
+  if (qty >= 500) {
+    quantityTier = 'bulk-500-plus';
     tierAdjustmentPerBag = -baseUnitPrice * 0.1;
   }
 
@@ -152,7 +149,7 @@ export function calculateBagQuote(input: QuoteCalculationInput): QuoteBreakdown 
     adjustedBagPrice + doubleSideAddon + extraColorsAddon + metallicAddon;
   const totalPrice = finalUnitPrice * qty;
   const bulkSavingsTotal =
-    quantityTier === 'bulk-over-500' ? Math.abs(tierAdjustmentPerBag) * qty : 0;
+    quantityTier === 'bulk-500-plus' ? Math.abs(tierAdjustmentPerBag) * qty : 0;
 
   return {
     hasTablePrice: true,

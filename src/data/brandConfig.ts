@@ -1,9 +1,8 @@
 /**
  * ملف إعدادات براند Printify المركزي
  * --------------------------------------------------
- * يمكنك تعديل أرقام التواصل، رابط الواتساب، صفحة الفيسبوك،
- * وموديلات الشنط (الكلوة / اليد الخارجية) والألوان من هذا الملف مباشرة
- * أو من خلال لوحة التعديل داخل الموقع.
+ * يحتوي على بيانات التواصل، جدول الأسعار الرسمي بالجنيه المصري،
+ * قواعد التسعير حسب الكمية وإضافات الطباعة، وقائمة المنتجات.
  */
 
 export type ProductCategory = 'all' | 'kelwa' | 'loop';
@@ -50,28 +49,125 @@ export interface BrandConfig {
   products: BagProduct[];
 }
 
-export const STORAGE_KEY = 'printify_brand_config_v7';
+export interface BagSizePrice {
+  size: string;
+  kelwaPrice: number | null; // سعر شنطة اليد الداخلية (الكلوة) للكمية 100 - 500
+  loopPrice: number | null;  // سعر شنطة اليد الخارجية للكمية 100 - 500 (null = غير متاح)
+}
 
-export const ALL_BAG_SIZES = [
-  '16 × 22 سم',
-  '20 × 25 سم',
-  '20 × 30 سم',
-  '25 × 30 سم',
-  '30 × 30 سم',
-  '35 × 30 سم',
-  '35 × 35 سم',
-  '30 × 40 سم',
-  '35 × 40 سم',
-  '40 × 40 سم',
-  '40 × 45 سم',
-  '45 × 45 سم',
-  '40 × 50 سم',
-  '45 × 50 سم',
-  '50 × 50 سم',
-  '50 × 55 سم',
-  '50 × 60 سم',
-  '60 × 60 سم',
+export const STORAGE_KEY = 'printify_brand_config_v8';
+
+/**
+ * جدول الأسعار الرسمي بالجنيه المصري (للشنط 65 جرام — كمية 100 إلى 500 شنطة)
+ */
+export const BAG_PRICE_LIST: BagSizePrice[] = [
+  { size: '16 × 22 سم', kelwaPrice: 2.65, loopPrice: null },
+  { size: '20 × 25 سم', kelwaPrice: 3.00, loopPrice: null },
+  { size: '20 × 30 سم', kelwaPrice: 3.20, loopPrice: null },
+  { size: '25 × 30 سم', kelwaPrice: 3.50, loopPrice: null },
+  { size: '30 × 30 سم', kelwaPrice: 3.75, loopPrice: 4.25 },
+  { size: '35 × 30 سم', kelwaPrice: 3.95, loopPrice: 4.45 },
+  { size: '35 × 35 سم', kelwaPrice: 4.35, loopPrice: 4.85 },
+  { size: '30 × 40 سم', kelwaPrice: 4.90, loopPrice: 5.40 },
+  { size: '35 × 40 سم', kelwaPrice: 5.20, loopPrice: 5.70 },
+  { size: '40 × 40 سم', kelwaPrice: 5.70, loopPrice: 6.20 },
+  { size: '40 × 45 سم', kelwaPrice: 6.30, loopPrice: 6.80 },
+  { size: '45 × 45 سم', kelwaPrice: 6.50, loopPrice: 7.00 },
+  { size: '40 × 50 سم', kelwaPrice: 7.25, loopPrice: 7.75 },
+  { size: '45 × 50 سم', kelwaPrice: null, loopPrice: null },
+  { size: '50 × 50 سم', kelwaPrice: 7.65, loopPrice: 8.15 },
+  { size: '50 × 55 سم', kelwaPrice: null, loopPrice: null },
+  { size: '50 × 60 سم', kelwaPrice: 10.00, loopPrice: 10.50 },
+  { size: '60 × 60 سم', kelwaPrice: 11.00, loopPrice: 11.50 },
 ];
+
+export const ALL_BAG_SIZES = BAG_PRICE_LIST.map((row) => row.size);
+
+export interface QuoteCalculationInput {
+  shape: BagShapeType;
+  size: string;
+  quantity: number;
+  printSides: 'وجه واحد' | 'وجهين';
+  printColorsCount: 1 | 2 | 3;
+  hasMetallicInk: boolean;
+}
+
+export interface QuoteBreakdown {
+  hasTablePrice: boolean;
+  baseUnitPrice: number;
+  quantityTier: 'under-100' | 'standard-100-500' | 'bulk-over-500';
+  tierAdjustmentPerBag: number;
+  adjustedBagPrice: number;
+  doubleSideAddon: number;
+  extraColorsAddon: number;
+  metallicAddon: number;
+  finalUnitPrice: number;
+  totalPrice: number;
+  bulkSavingsTotal: number;
+}
+
+/**
+ * حساب التسعيرة التقديرية للطلب بالجنيه المصري حسب قواعد Printify
+ */
+export function calculateBagQuote(input: QuoteCalculationInput): QuoteBreakdown {
+  const row = BAG_PRICE_LIST.find((r) => r.size === input.size);
+  const baseUnitPrice =
+    input.shape === 'd-cut' ? row?.kelwaPrice ?? null : row?.loopPrice ?? null;
+
+  if (baseUnitPrice === null) {
+    return {
+      hasTablePrice: false,
+      baseUnitPrice: 0,
+      quantityTier: 'standard-100-500',
+      tierAdjustmentPerBag: 0,
+      adjustedBagPrice: 0,
+      doubleSideAddon: 0,
+      extraColorsAddon: 0,
+      metallicAddon: 0,
+      finalUnitPrice: 0,
+      totalPrice: 0,
+      bulkSavingsTotal: 0,
+    };
+  }
+
+  const qty = Math.max(50, Math.floor(input.quantity || 50));
+
+  let quantityTier: QuoteBreakdown['quantityTier'] = 'standard-100-500';
+  let tierAdjustmentPerBag = 0;
+
+  if (qty < 100) {
+    quantityTier = 'under-100';
+    tierAdjustmentPerBag = baseUnitPrice * 0.15;
+  } else if (qty > 500) {
+    quantityTier = 'bulk-over-500';
+    tierAdjustmentPerBag = -baseUnitPrice * 0.1;
+  }
+
+  const adjustedBagPrice = baseUnitPrice + tierAdjustmentPerBag;
+  const doubleSideAddon = input.printSides === 'وجهين' ? 0.5 : 0;
+  const extraColorsAddon = Math.max(0, Math.min(2, input.printColorsCount - 1)) * 0.25;
+  const metallicAddon = input.hasMetallicInk ? 0.5 : 0;
+
+  const finalUnitPrice =
+    adjustedBagPrice + doubleSideAddon + extraColorsAddon + metallicAddon;
+  const totalPrice = finalUnitPrice * qty;
+  const bulkSavingsTotal =
+    quantityTier === 'bulk-over-500' ? Math.abs(tierAdjustmentPerBag) * qty : 0;
+
+  return {
+    hasTablePrice: true,
+    baseUnitPrice,
+    quantityTier,
+    tierAdjustmentPerBag,
+    adjustedBagPrice,
+    doubleSideAddon,
+    extraColorsAddon,
+    metallicAddon,
+    finalUnitPrice,
+    totalPrice,
+    bulkSavingsTotal,
+  };
+}
 
 export const BAG_COLOR_OPTIONS = [
   { id: 'white', label: 'أبيض', hex: '#FFFFFF', inkDefault: '#1C1B1A' },
@@ -151,11 +247,11 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
       sizes: ALL_BAG_SIZES,
       printMethod: 'سلك سكرين وجه واحد أو وجهين',
       description:
-        'شنطة قماش غير منسوج بيد مقصوصة داخل جسم الشنطة (كلوة) بوزن 65 جرام، عملية وأنيقة لمحلات الملابس والأحذية والمستحضرات مع ثبات عالٍ للطباعة.',
+        'شنطة قماش غير منسوج بيد مقصوصة داخل جسم الشنطة (كلوة) بوزن 65 جرام، تبدأ أسعارها من 2.65 ج.م وتناسب محلات الملابس والأحذية والمستحضرات.',
       sampleBagColor: '#E6DBC8',
       sampleInkColor: '#1C1B1A',
       sampleBrandText: 'Printify',
-      featuredLabel: 'الأكثر طلباً',
+      featuredLabel: 'تبدأ من 2.65 ج.م',
     },
     {
       id: 'prod-kelwa-light',
@@ -167,7 +263,7 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
       gsmRange: '65 جرام',
       moq: '٥٠ شنطة',
       sizes: ALL_BAG_SIZES,
-      printMethod: 'طباعة واضحة بلون أو لونين',
+      printMethod: 'طباعة واضحة حتى 3 ألوان',
       description:
         'مناسبة للصيدليات والمعامل ومحلات الإكسسوارات والهدايا والمعارض، بخامة موحدة 65 جرام صديقة للبيئة ومقبض داخلي مريح.',
       sampleBagColor: '#FFFFFF',
@@ -184,11 +280,11 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
       gsmRange: '65 جرام',
       moq: '٥٠ شنطة',
       sizes: ALL_BAG_SIZES,
-      printMethod: 'سلك سكرين متعدد الألوان',
+      printMethod: 'سلك سكرين حتى 3 ألوان + ذهبي وفضي',
       description:
-        'شنطة كلوة بمقاسات واسعة ووزن 65 جرام، متوفرة بجميع الألوان (أبيض، أسود، أحمر، بيج، بينك، فوشيا، أزرق، كحلي).',
+        'شنطة كلوة بمقاسات واسعة حتى 60 × 60 سم ووزن 65 جرام، متوفرة بجميع الألوان الثمانية وإمكانية الطباعة بالذهبي والفضي.',
       sampleBagColor: '#1C1B1A',
-      sampleInkColor: '#B4926B',
+      sampleInkColor: '#D4AF37',
       sampleBrandText: 'Printify',
     },
     {
@@ -200,15 +296,15 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
       shape: 'loop-tote',
       gsmRange: '65 جرام',
       moq: '٥٠ شنطة',
-      sizes: ALL_BAG_SIZES,
+      sizes: BAG_PRICE_LIST.filter((r) => r.loopPrice !== null).map((r) => r.size),
       printMethod: 'سلك سكرين عالي الدقة',
       description:
-        'شنطة بمقبض خارجي مثبت بإحكام بوزن 65 جرام مع إمكانية اختيار لون اليد مختلفاً عن لون الشنطة (مثل شنطة بيضاء بيد فوشيا أو سوداء بيد أبيض).',
+        'شنطة بمقبض خارجي مثبت بإحكام بوزن 65 جرام تبدأ من مقاس 30 × 30 سم (4.25 ج.م) مع إمكانية اختيار لون اليد مختلفاً عن لون الشنطة.',
       sampleBagColor: '#FFFFFF',
       sampleHandleColor: '#C81D77',
       sampleInkColor: '#1C1B1A',
       sampleBrandText: 'Printify',
-      featuredLabel: 'تخصيص لون اليد',
+      featuredLabel: 'تبدأ من 4.25 ج.م',
     },
     {
       id: 'prod-loop-large',
@@ -219,10 +315,10 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
       shape: 'loop-tote',
       gsmRange: '65 جرام',
       moq: '٥٠ شنطة',
-      sizes: ALL_BAG_SIZES,
+      sizes: BAG_PRICE_LIST.filter((r) => r.loopPrice !== null).map((r) => r.size),
       printMethod: 'طباعة وجه واحد أو وجهين',
       description:
-        'مصممة للمقاسات الكبيرة بوزن موحد 65 جرام مع حرية تنسيق لون اليد الخارجية من نفس لون الشنطة أو بلون مغاير حسب ذوق البراند.',
+        'مصممة للمقاسات الكبيرة حتى 60 × 60 سم بوزن موحد 65 جرام مع حرية تنسيق لون اليد الخارجية من نفس لون الشنطة أو بلون مغاير.',
       sampleBagColor: '#1C1B1A',
       sampleHandleColor: '#FFFFFF',
       sampleInkColor: '#FFFFFF',
@@ -237,7 +333,7 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
       shape: 'loop-tote',
       gsmRange: '65 جرام',
       moq: '٥٠ شنطة',
-      sizes: ALL_BAG_SIZES,
+      sizes: BAG_PRICE_LIST.filter((r) => r.loopPrice !== null).map((r) => r.size),
       printMethod: 'طباعة لوجو وشعارات الشركات',
       description:
         'مثالية للمحلات والمناسبات والهدايا التسويقية بيد خارجية مريحة ومساحة طباعة واضحة وتناسق أنيق بين جسم الشنطة واليد.',

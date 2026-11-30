@@ -7,6 +7,7 @@ interface BagVisualProps {
   inkColor: string;
   handleColor?: string;
   brandText?: string;
+  uploadedLogoUrl?: string | null;
   className?: string;
 }
 
@@ -23,7 +24,7 @@ function isDarkHex(hex: string): boolean {
 /**
  * رسم هندسي دقيق لشنط القماش غير المنسوج:
  * 1) شنطة الكلوة (يد داخلية / d-cut)
- * 2) شنطة اليد الخارجية (loop-tote) مع دعم تغيير لون اليد الخارجية بشكل مستقل
+ * 2) شنطة اليد الخارجية (loop-tote) مع دعم تغيير لون اليد الخارجية وعرض اللوجو المرفوع
  */
 export const BagVisual: React.FC<BagVisualProps> = ({
   shape,
@@ -31,6 +32,7 @@ export const BagVisual: React.FC<BagVisualProps> = ({
   inkColor,
   handleColor,
   brandText = 'Printify',
+  uploadedLogoUrl,
   className = '',
 }) => {
   const isDarkBag = isDarkHex(bagColor);
@@ -133,31 +135,42 @@ export const BagVisual: React.FC<BagVisualProps> = ({
             strokeWidth="1.4"
           />
 
-          {/* الطباعة المركزية */}
-          <g transform="translate(140, 126)">
-            <rect
-              x="-24"
-              y="-28"
-              width="48"
-              height="28"
-              rx="4"
-              fill="none"
-              stroke={resolvedInkPaint}
-              strokeWidth="1.6"
-              opacity="0.6"
+          {/* الطباعة المركزية: لوجو العميل المرفوع أو نص المعاينة */}
+          {uploadedLogoUrl ? (
+            <image
+              href={uploadedLogoUrl}
+              x="104"
+              y="92"
+              width="72"
+              height="72"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <text
-              x="0"
-              y="18"
-              textAnchor="middle"
-              fill={resolvedInkPaint}
-              fontFamily="Outfit, Cairo, sans-serif"
-              fontWeight="700"
-              fontSize="15"
-            >
-              {brandText.slice(0, 12)}
-            </text>
-          </g>
+          ) : (
+            <g transform="translate(140, 126)">
+              <rect
+                x="-24"
+                y="-28"
+                width="48"
+                height="28"
+                rx="4"
+                fill="none"
+                stroke={resolvedInkPaint}
+                strokeWidth="1.6"
+                opacity="0.6"
+              />
+              <text
+                x="0"
+                y="18"
+                textAnchor="middle"
+                fill={resolvedInkPaint}
+                fontFamily="Outfit, Cairo, sans-serif"
+                fontWeight="700"
+                fontSize="15"
+              >
+                {brandText.slice(0, 12)}
+              </text>
+            </g>
+          )}
         </g>
       )}
 
@@ -212,31 +225,44 @@ export const BagVisual: React.FC<BagVisualProps> = ({
             strokeWidth="0.9"
           />
 
-          {/* الطباعة */}
-          <text
-            x="140"
-            y="124"
-            textAnchor="middle"
-            fill={resolvedInkPaint}
-            fontFamily="Outfit, Cairo, sans-serif"
-            fontWeight="700"
-            fontSize="16"
-          >
-            {brandText.slice(0, 12)}
-          </text>
-          <line x1="112" y1="134" x2="168" y2="134" stroke={resolvedInkPaint} strokeWidth="1.5" opacity="0.7" />
-          <text
-            x="140"
-            y="148"
-            textAnchor="middle"
-            fill={resolvedInkPaint}
-            fontFamily="Outfit, sans-serif"
-            fontSize="7"
-            letterSpacing="1.6"
-            opacity="0.85"
-          >
-            NON-WOVEN BAG
-          </text>
+          {/* الطباعة: لوجو العميل المرفوع أو نص المعاينة */}
+          {uploadedLogoUrl ? (
+            <image
+              href={uploadedLogoUrl}
+              x="102"
+              y="92"
+              width="76"
+              height="76"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          ) : (
+            <>
+              <text
+                x="140"
+                y="124"
+                textAnchor="middle"
+                fill={resolvedInkPaint}
+                fontFamily="Outfit, Cairo, sans-serif"
+                fontWeight="700"
+                fontSize="16"
+              >
+                {brandText.slice(0, 12)}
+              </text>
+              <line x1="112" y1="134" x2="168" y2="134" stroke={resolvedInkPaint} strokeWidth="1.5" opacity="0.7" />
+              <text
+                x="140"
+                y="148"
+                textAnchor="middle"
+                fill={resolvedInkPaint}
+                fontFamily="Outfit, sans-serif"
+                fontSize="7"
+                letterSpacing="1.6"
+                opacity="0.85"
+              >
+                NON-WOVEN BAG
+              </text>
+            </>
+          )}
         </g>
       )}
     </svg>

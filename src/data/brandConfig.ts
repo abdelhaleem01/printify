@@ -84,14 +84,34 @@ export const BAG_COLOR_OPTIONS = [
   { id: 'navy', label: 'كحلي', hex: '#1E293B', inkDefault: '#FFFFFF' },
 ];
 
-export const PRINT_INK_OPTIONS = [
+export interface PrintInkOption {
+  id: string;
+  label: string;
+  hex: string;
+  metallic?: 'gold' | 'silver';
+}
+
+export const PRINT_INK_OPTIONS: PrintInkOption[] = [
   { id: 'black', label: 'أسود', hex: '#1C1B1A' },
   { id: 'white', label: 'أبيض', hex: '#FFFFFF' },
-  { id: 'kraft', label: 'ذهبي / كرافت', hex: '#B4926B' },
+  { id: 'gold', label: 'ذهبي ميتاليك', hex: '#D4AF37', metallic: 'gold' },
+  { id: 'silver', label: 'فضي ميتاليك', hex: '#C0C5CE', metallic: 'silver' },
+  { id: 'kraft', label: 'نحاسي / كرافت', hex: '#B4926B' },
   { id: 'red', label: 'أحمر', hex: '#C62828' },
+  { id: 'burgundy', label: 'نبيتي', hex: '#7F1D1D' },
+  { id: 'pink', label: 'بينك', hex: '#EC4899' },
   { id: 'fuchsia', label: 'فوشيا', hex: '#C81D77' },
+  { id: 'orange', label: 'برتقالي', hex: '#EA580C' },
+  { id: 'yellow', label: 'أصفر', hex: '#EAB308' },
+  { id: 'green', label: 'أخضر', hex: '#15803D' },
+  { id: 'olive', label: 'زيتوني', hex: '#4D7C0F' },
+  { id: 'tiffany', label: 'تيفاني / فيروزي', hex: '#0D9488' },
+  { id: 'sky', label: 'سماوي', hex: '#0284C7' },
   { id: 'blue', label: 'أزرق', hex: '#1D4ED8' },
   { id: 'navy', label: 'كحلي', hex: '#1E293B' },
+  { id: 'purple', label: 'بنفسجي / موف', hex: '#7E22CE' },
+  { id: 'brown', label: 'بني', hex: '#6D4C41' },
+  { id: 'gray', label: 'رمادي', hex: '#6B7280' },
 ];
 
 export const DEFAULT_BRAND_CONFIG: BrandConfig = {

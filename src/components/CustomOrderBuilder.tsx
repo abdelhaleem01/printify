@@ -57,7 +57,8 @@ export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
   const selectedHandleLabel =
     BAG_COLOR_OPTIONS.find((c) => c.hex === handleColor)?.label || 'نفس لون الشنطة';
   const selectedInkLabel =
-    PRINT_INK_OPTIONS.find((c) => c.hex === inkColor)?.label || 'مخصص';
+    PRINT_INK_OPTIONS.find((c) => c.hex.toUpperCase() === inkColor.toUpperCase())
+      ?.label || `لون مخصص (${inkColor.toUpperCase()})`;
 
   const buildOrderMessage = (orderId?: string) => {
     const lines = [
@@ -284,14 +285,31 @@ export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
                 </div>
               )}
 
-              {/* لون الطباعة */}
+              {/* لون الطباعة (جميع الألوان + الذهبي والفضي + اختيار حر لأي درجة لون) */}
               <div className="pt-4 border-t border-[#E4DDD3]">
-                <span className="block text-sm font-semibold text-[#1C1B1A] mb-2.5">
-                  لون الطباعة ({selectedInkLabel})
-                </span>
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span className="text-sm font-semibold text-[#1C1B1A]">
+                    لون الطباعة ({selectedInkLabel})
+                  </span>
+                  <span className="text-xs text-[#5C564E]">
+                    متاح جميع الألوان والذهبي والفضي
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
                   {PRINT_INK_OPTIONS.map((ink) => {
-                    const active = inkColor === ink.hex;
+                    const active = inkColor.toUpperCase() === ink.hex.toUpperCase();
+                    const backgroundStyle =
+                      ink.metallic === 'gold'
+                        ? 'linear-gradient(135deg, #F7E7A9 0%, #D4AF37 50%, #9A7421 100%)'
+                        : ink.metallic === 'silver'
+                        ? 'linear-gradient(135deg, #F8FAFC 0%, #C0C5CE 50%, #7C8594 100%)'
+                        : ink.hex;
+                    const isLightInk =
+                      ink.hex.toUpperCase() === '#FFFFFF' ||
+                      ink.hex.toUpperCase() === '#EAB308' ||
+                      ink.metallic === 'gold' ||
+                      ink.metallic === 'silver';
+
                     return (
                       <button
                         key={ink.id}
@@ -299,24 +317,39 @@ export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
                         title={ink.label}
                         aria-label={`لون الطباعة ${ink.label}`}
                         onClick={() => setInkColor(ink.hex)}
-                        className={`w-9 h-9 rounded-lg border transition-transform cursor-pointer flex items-center justify-center ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
                           active
-                            ? 'ring-2 ring-[#8A6B46] ring-offset-2 ring-offset-[#FAF8F4] scale-105 border-[#1C1B1A]'
-                            : 'border-[#D4C9B8] hover:scale-105'
+                            ? 'ring-2 ring-[#8A6B46] border-[#1C1B1A] bg-white text-[#1C1B1A]'
+                            : 'border-[#D4C9B8] bg-white/70 text-[#5C564E] hover:text-[#1C1B1A]'
                         }`}
-                        style={{ backgroundColor: ink.hex }}
                       >
-                        {active && (
-                          <Check
-                            className="w-4 h-4"
-                            style={{
-                              color: ink.hex === '#FFFFFF' ? '#1C1B1A' : '#FAF8F4',
-                            }}
-                          />
-                        )}
+                        <span
+                          className="w-4 h-4 rounded-sm border border-[#1C1B1A]/20 shrink-0 flex items-center justify-center"
+                          style={{ background: backgroundStyle }}
+                        >
+                          {active && (
+                            <Check
+                              className="w-3 h-3"
+                              style={{ color: isLightInk ? '#1C1B1A' : '#FFFFFF' }}
+                            />
+                          )}
+                        </span>
+                        <span>{ink.label}</span>
                       </button>
                     );
                   })}
+
+                  {/* منتقي أي درجة لون في العالم */}
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-dashed border-[#8A6B46] bg-[#FAF8F4] hover:bg-white text-xs font-medium text-[#1C1B1A] cursor-pointer">
+                    <input
+                      type="color"
+                      value={inkColor}
+                      onChange={(e) => setInkColor(e.target.value.toUpperCase())}
+                      aria-label="اختيار أي درجة لون مخصصة للطباعة"
+                      className="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer"
+                    />
+                    <span>أي درجة لون أخرى</span>
+                  </label>
                 </div>
               </div>
             </div>

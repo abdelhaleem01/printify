@@ -42,6 +42,15 @@ export const BagVisual: React.FC<BagVisualProps> = ({
     ? 'rgba(255,255,255,0.22)'
     : 'rgba(28,27,26,0.28)';
   const patternId = `weave-${shape}-${bagColor.replace('#', '')}-${resolvedHandleColor.replace('#', '')}`;
+  const goldGradId = `metallic-gold-${shape}`;
+  const silverGradId = `metallic-silver-${shape}`;
+  const normalizedInk = inkColor.toUpperCase();
+  const resolvedInkPaint =
+    normalizedInk === '#D4AF37'
+      ? `url(#${goldGradId})`
+      : normalizedInk === '#C0C5CE'
+      ? `url(#${silverGradId})`
+      : inkColor;
 
   return (
     <svg
@@ -55,6 +64,18 @@ export const BagVisual: React.FC<BagVisualProps> = ({
       }
     >
       <defs>
+        {/* تدرج ذهبي ميتاليك */}
+        <linearGradient id={goldGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F7E7A9" />
+          <stop offset="45%" stopColor="#D4AF37" />
+          <stop offset="100%" stopColor="#8E6C1F" />
+        </linearGradient>
+        {/* تدرج فضي ميتاليك */}
+        <linearGradient id={silverGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F8FAFC" />
+          <stop offset="50%" stopColor="#C0C5CE" />
+          <stop offset="100%" stopColor="#7C8594" />
+        </linearGradient>
         {/* ملمس القماش غير المنسوج (Spunbond) */}
         <pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse">
           <circle
@@ -121,15 +142,15 @@ export const BagVisual: React.FC<BagVisualProps> = ({
               height="28"
               rx="4"
               fill="none"
-              stroke={inkColor}
+              stroke={resolvedInkPaint}
               strokeWidth="1.6"
-              opacity="0.45"
+              opacity="0.6"
             />
             <text
               x="0"
               y="18"
               textAnchor="middle"
-              fill={inkColor}
+              fill={resolvedInkPaint}
               fontFamily="Outfit, Cairo, sans-serif"
               fontWeight="700"
               fontSize="15"
@@ -196,23 +217,23 @@ export const BagVisual: React.FC<BagVisualProps> = ({
             x="140"
             y="124"
             textAnchor="middle"
-            fill={inkColor}
+            fill={resolvedInkPaint}
             fontFamily="Outfit, Cairo, sans-serif"
             fontWeight="700"
             fontSize="16"
           >
             {brandText.slice(0, 12)}
           </text>
-          <line x1="112" y1="134" x2="168" y2="134" stroke={inkColor} strokeWidth="1.5" opacity="0.55" />
+          <line x1="112" y1="134" x2="168" y2="134" stroke={resolvedInkPaint} strokeWidth="1.5" opacity="0.7" />
           <text
             x="140"
             y="148"
             textAnchor="middle"
-            fill={inkColor}
+            fill={resolvedInkPaint}
             fontFamily="Outfit, sans-serif"
             fontSize="7"
             letterSpacing="1.6"
-            opacity="0.8"
+            opacity="0.85"
           >
             NON-WOVEN BAG
           </text>

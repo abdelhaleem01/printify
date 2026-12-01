@@ -848,9 +848,13 @@ export const CustomOrderBuilder: React.FC<CustomOrderBuilderProps> = ({
                   {/* تفصيل السعر خطوة بخطوة */}
                   <dl className="pt-2.5 border-t border-[#D4C9B8] space-y-1.5 text-xs text-[#5C564E]">
                     <div className="flex justify-between gap-2">
-                      <dt>سعر البيع العادي (أقل من 500)</dt>
+                      <dt>سعر الشنطة الأساسي</dt>
                       <dd className="tabular-nums text-[#1C1B1A]">
-                        {quote.baseUnitPrice.toFixed(2)} ج.م
+                        {(quote.quantityTier === 'bulk-500-plus'
+                          ? quote.baseUnitPrice
+                          : quote.adjustedBagPrice
+                        ).toFixed(2)}{' '}
+                        ج.م
                       </dd>
                     </div>
 

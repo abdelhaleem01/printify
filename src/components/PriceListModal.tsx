@@ -74,7 +74,7 @@ export const PriceListModal: React.FC<PriceListModalProps> = ({ isOpen, onClose 
           <div className="bg-[#EFEAE2] border border-[#D4C9B8] rounded-xl p-4 space-y-2 text-xs sm:text-sm text-[#1C1B1A]">
             <p className="font-bold text-[#8A6B46]">قواعد الكميات وإضافات الطباعة:</p>
             <ul className="space-y-1.5 text-[#5C564E]">
-              <li>• أقل من 500 شنطة (50 – 499): يُطبق سعر البيع العادي بالجدول.</li>
+              <li>• الكميات القياسية (100 – 499 شنطة): يُطبق سعر البيع بالجدول.</li>
               <li className="font-semibold text-[#1C1B1A]">
                 • عرض الكميات الكبيرة (من أول 500 شنطة فأكثر): خصم فوري 10% على سعر الشنطة.
               </li>

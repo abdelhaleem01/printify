@@ -134,13 +134,16 @@ export function calculateBagQuote(input: QuoteCalculationInput): QuoteBreakdown 
 
   let quantityTier: QuoteBreakdown['quantityTier'] = 'standard-under-500';
   let tierAdjustmentPerBag = 0;
+  let adjustedBagPrice = baseUnitPrice;
 
-  if (qty >= 500) {
+  if (qty < 100) {
+    // زيادة 15% مدمجة تلقائياً في سعر الشنطة دون إظهار بند منفصل
+    adjustedBagPrice = Math.round(baseUnitPrice * 1.15 * 100) / 100;
+  } else if (qty >= 500) {
     quantityTier = 'bulk-500-plus';
     tierAdjustmentPerBag = -baseUnitPrice * 0.1;
+    adjustedBagPrice = baseUnitPrice + tierAdjustmentPerBag;
   }
-
-  const adjustedBagPrice = baseUnitPrice + tierAdjustmentPerBag;
   const doubleSideAddon = input.printSides === 'وجهين' ? 0.5 : 0;
   const extraColorsAddon = Math.max(0, Math.min(2, input.printColorsCount - 1)) * 0.25;
   const metallicAddon = input.hasMetallicInk ? 0.5 : 0;
